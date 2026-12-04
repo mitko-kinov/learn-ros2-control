@@ -20,8 +20,16 @@
 1. **Step 1: robot_description**
    - We create 2WD mobile robot as learning platform to expolore and learn how ros2_control works and how to use it
 
-2. **Step 2: add in urdf --> mobile_base.ros2_control.xacro**
-   - ...
+2. **Step 1.1: add in urdf --> mobile_base.ros2_control.xacro**
+In this file, we define the <ros2_control> tag, which describes how ROS 2 Control interfaces with our robot's hardware.
+We configure:
+- Name: Assign a name to our hardware component.
+- Type: Define the hardware component type (system, actuator, or sensor). For a typical mobile robot with multiple joints, we use system.
+- Hardware plugin: Specify the implementation responsible for communicating with the hardware. Initially, we can use a mock hardware plugin for simulation and testing. Later, we can replace it with a real hardware interface.
+- Joints: Define which robot joints are exposed to ros2_control.
+- Command interfaces: Specify which commands can be sent to each joint (e.g. velocity).
+- State interfaces: Specify which feedback values can be read from each joint (e.g. position and velocity).
+- In short: This configuration describes what hardware ros2_control manages and how controllers can communicate with that hardware.
 
 3. **Step 3: **
    - ...
