@@ -1,0 +1,34 @@
+# ROS 2 / colcon generated directories
+build/
+install/
+log/
+.colcon/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# C / C++ build artifacts (in case you add ament_cmake packages later)
+*.o
+*.obj
+*.so
+*.a
+*.d
+*.out
+compile_commands.json
+
+# IDE and editor files (prevents large caches like browse.vc.db)
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
