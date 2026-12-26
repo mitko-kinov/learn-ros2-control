@@ -1,25 +1,76 @@
 <launch>
+
+    <!-- ================================================================
+         1. File paths
+         ================================================================
+         find-pkg-share returns the installed share folder of a package
+         (install/<package>/share/<package>). The folders urdf/, rviz/ and
+         config/ must be installed by their packages, so build and source
+         the workspace first. -->
+
+    <!-- Robot model, written in xacro (a templated version of URDF). -->
     <let name="urdf_path"
          value="$(find-pkg-share robot_description)/urdf/robot.urdf.xacro" />
+
+    <!-- RViz2 configuration: displays, fixed frame and camera view. -->
     <let name="rviz_config_path"
          value="$(find-pkg-share robot_description)/rviz/urdf_config.rviz" />
 
+    <!-- ros2_control parameters: which controllers exist and how they are set up.
+         Check that this file name matches the one in your config folder. -->
+    <let name="controller_config_path"
+         value="$(find-pkg-share robot_bringup)/config/robot_controllers.yaml" />
+
+
+    <!-- ================================================================
+         2. Robot state publisher
+         ================================================================
+         Runs the xacro command at launch time to produce the full URDF text,
+         then publishes it on the /robot_description topic and publishes the
+         robot's TF tree. -->
     <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
         <param name="robot_description"
                value="$(command 'xacro $(var urdf_path)')" />
     </node>
 
+
+    <!-- ================================================================
+         3. Controller manager (ros2_control)
+         ================================================================
+         Loads and runs the controllers defined in the YAML file. -->
     <node pkg="controller_manager" exec="ros2_control_node" output="screen">
-        <param from="$(find-pkg-share robot_bringup)/config/robot_controllers.yaml" />
-        <remap from="~/robot_description" to="/robot_description" />                       # Here is the remaping that needs to happen!
+        <param from="$(var controller_config_path)" />
+
+        <!-- REMAP: the controller manager reads the robot model from its own
+             private topic "~/robot_description", while robot_state_publisher
+             publishes it on "/robot_description". The remap connects the two.
+             Without it the controller manager never receives the model and
+             waits for it forever. [for Humble ros2 Distro]-->
+        <remap from="~/robot_description" to="/robot_description" />
     </node>
 
-    <node pkg="controller_manager" exec="spawner"
+
+    <!-- ================================================================
+         4. Controller spawners
+         ================================================================
+         Each spawner asks the running controller manager to load and activate
+         one controller, then exits. The controller manager option tells the
+         spawner which manager to contact. -->
+
+    <!-- Reads the joint states and publishes them on /joint_states. -->
+    <node pkg="controller_manager" exec="spawner" output="screen"
           args="joint_state_broadcaster --controller-manager /controller_manager" />
 
-    <node pkg="controller_manager" exec="spawner"
+    <!-- Drives the wheels from velocity commands (/cmd_vel). -->
+    <node pkg="controller_manager" exec="spawner" output="screen"
           args="diff_drive_controller --controller-manager /controller_manager" />
 
+
+    <!-- ================================================================
+         5. Visualisation
+         ================================================================
+         Opens RViz2 with the saved configuration. -->
     <node pkg="rviz2" exec="rviz2" output="screen"
           args="-d $(var rviz_config_path)" />
+
 </launch>
